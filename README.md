@@ -21,20 +21,26 @@ Shift, Command and Option pass through the `f` layer, so Shift + `f` + `l` selec
 
 2. Turn on `control-lite` in System Settings > Privacy & Security > Accessibility. If it is not listed, click `+` and add `~/.local/bin/control-lite`. It starts working within 2 seconds of the grant.
 
-3. If you use zsh in vi mode (`set -o vi`), add this to `~/.zshrc` after `set -o vi`, then open a new terminal:
+3. Open a new terminal if the installer says it edited `~/.zshrc`.
+
+   When your login shell is zsh and `~/.zshrc` turns on vi mode (`set -o vi`, `bindkey -v` or the oh-my-zsh `vi-mode` plugin), the installer appends this block:
 
    ```zsh
+   # >>> control-lite >>>
    for m in viins vicmd; do
      bindkey -M $m '^[[1;3D' backward-word
      bindkey -M $m '^[[1;3C' forward-word
    done
+   # <<< control-lite <<<
    ```
 
-   Without it, vi mode reads Option+Left/Right as Escape followed by a delete command, so `f` + `,` / `.` erases text. These are the sequences iTerm2 sends by default. Other terminals may send different ones; run `cat -v` and press Option+Left to see.
+   Without it, vi mode reads Option+Left/Right as Escape followed by a delete command, so `f` + `,` / `.` erases text. These are the sequences iTerm2 sends by default. Outside iTerm2 the installer still adds the block and tells you to check: run `cat -v`, press Option+Left, and edit the block if it prints something else.
 
-The install script needs the Xcode command line tools (`xcode-select --install`). It clones this repo to `~/.local/share/control-lite`, builds it, copies the binary to `~/.local/bin/control-lite` and loads a LaunchAgent (`local.control-lite`) that starts it at login. Running the same command again updates it. It does not edit `~/.zshrc`.
+   It skips the edit if `~/.zshrc` already binds `[1;3D`. `CONTROL_LITE_ZSHRC=0` skips it always; `CONTROL_LITE_ZSHRC=1` adds the block without checking the shell or vi mode (put the variable before `sh`, not before `curl`).
 
-From a checkout, `make install` does the same thing.
+The install script needs the Xcode command line tools (`xcode-select --install`). It clones this repo to `~/.local/share/control-lite`, builds it, copies the binary to `~/.local/bin/control-lite` and loads a LaunchAgent (`local.control-lite`) that starts it at login. Running the same command again updates it.
+
+From a checkout, `make install` does the same thing except for the `~/.zshrc` edit.
 
 ## Uninstall
 
@@ -42,7 +48,7 @@ From a checkout, `make install` does the same thing.
 make -C ~/.local/share/control-lite uninstall
 ```
 
-This stops the agent, removes the binary and the LaunchAgent, and turns Caps Lock back into Caps Lock.
+This stops the agent, removes the binary, the LaunchAgent and the `~/.zshrc` block, and turns Caps Lock back into Caps Lock.
 
 ## How the `f` layer decides
 
