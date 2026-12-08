@@ -11,15 +11,28 @@ A small keyboard remapper for macOS. One C file, no dependencies, and it sleeps 
 
 Shift, Command and Option pass through the `f` layer, so Shift + `f` + `l` selects.
 
-## Install
+## Setup
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/DerekSelander/control-lite/main/install.sh | sh
-```
+1. Install:
 
-Then turn on `control-lite` in System Settings > Privacy & Security > Accessibility. If it is not listed, click `+` and add `~/.local/bin/control-lite`. It starts working within 2 seconds of the grant.
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/DerekSelander/control-lite/main/install.sh | sh
+   ```
 
-The script needs the Xcode command line tools (`xcode-select --install`). It clones this repo to `~/.local/share/control-lite`, builds it, copies the binary to `~/.local/bin/control-lite` and loads a LaunchAgent (`local.control-lite`) that starts it at login. Running the same command again updates it.
+2. Turn on `control-lite` in System Settings > Privacy & Security > Accessibility. If it is not listed, click `+` and add `~/.local/bin/control-lite`. It starts working within 2 seconds of the grant.
+
+3. If you use zsh in vi mode (`set -o vi`), add this to `~/.zshrc` after `set -o vi`, then open a new terminal:
+
+   ```zsh
+   for m in viins vicmd; do
+     bindkey -M $m '^[[1;3D' backward-word
+     bindkey -M $m '^[[1;3C' forward-word
+   done
+   ```
+
+   Without it, vi mode reads Option+Left/Right as Escape followed by a delete command, so `f` + `,` / `.` erases text. These are the sequences iTerm2 sends by default. Other terminals may send different ones; run `cat -v` and press Option+Left to see.
+
+The install script needs the Xcode command line tools (`xcode-select --install`). It clones this repo to `~/.local/share/control-lite`, builds it, copies the binary to `~/.local/bin/control-lite` and loads a LaunchAgent (`local.control-lite`) that starts it at login. Running the same command again updates it. It does not edit `~/.zshrc`.
 
 From a checkout, `make install` does the same thing.
 
@@ -43,19 +56,6 @@ This stops the agent, removes the binary and the LaunchAgent, and turns Caps Loc
 The cost is that `f` appears when you release it, not when you press it, and holding `f` does not repeat.
 
 To tune the timing, edit `LAYER_HOLD_MS` and `ESC_TAP_MS` at the top of `control-lite.c` and run `make install`.
-
-## zsh vi mode
-
-In zsh with `set -o vi`, Option+Left/Right is read as Escape followed by a delete command, so the word jump erases text. Add this to `~/.zshrc` after `set -o vi`:
-
-```zsh
-for m in viins vicmd; do
-  bindkey -M $m '^[[1;3D' backward-word
-  bindkey -M $m '^[[1;3C' forward-word
-done
-```
-
-These are the sequences iTerm2 sends by default. Other terminals may send different ones; run `cat -v` and press Option+Left to see.
 
 ## Limits
 
